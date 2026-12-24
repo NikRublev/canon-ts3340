@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TS3340</title>
+<style>
+:root{color-scheme:light;--bg:#E9EAE4;--panel:#F5F6F1;--field:#FCFCF9;--ink:#14352B;--mut:#50665D;--line:#CDD2C8;--edge:#7F9087;--acc:#14352B;--on:#F5F6F1;--hov:#DFE2D9;--warn-bg:#F6E5C3;--warn:#5E3D00;--err:#9B2C1C;--k:#1B211F;--c:#1296C4;--m:#C42E7C;--y:#E3BC1C;--well:#DADED4;--sh:0 1px 2px rgba(20,53,43,.08),0 6px 18px rgba(20,53,43,.07)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111A16;--panel:#19241F;--field:#213029;--ink:#E3EAE3;--mut:#A0B2A8;--line:#2E3F37;--edge:#6F877C;--acc:#A9D3BE;--on:#10201A;--hov:#24342D;--warn-bg:#40320F;--warn:#F3D793;--err:#F2A192;--k:#0B0F0D;--c:#2FA3CC;--m:#CB4C8D;--y:#D9B733;--well:#2A3A33;--sh:inset 0 0 0 1px rgba(255,255,255,.06)}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/20px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;accent-color:var(--acc);caret-color:var(--acc)}
+::selection{background:var(--acc);color:var(--on)}
+button,input,select{font:inherit;color:inherit}
+h1,h2,p,dl,dd,ol,ul{margin:0}ol,ul{padding:0}
+h2{font-size:17px;line-height:24px;font-weight:600;text-wrap:balance}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100%}
+aside{padding:24px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow:auto}
+main{padding:24px 32px 32px;min-width:0;max-width:820px}
+.dev{font-size:20px;line-height:24px;font-weight:600;overflow-wrap:anywhere}
+.state{margin-top:4px;color:var(--mut)}
+.state.bad{color:var(--err);font-weight:500}
+.carts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cart{min-width:0}
+.tank{height:176px;border-radius:12px 12px 6px 6px;background:var(--well);position:relative;overflow:hidden;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:6px}
+.cell{position:relative;border-radius:6px;overflow:hidden;background:var(--field)}
+.fill{position:absolute;inset:0;transform-origin:bottom;transition:transform .25s cubic-bezier(.23,1,.32,1)}
+.cell.unk{background:repeating-linear-gradient(135deg,var(--field) 0 6px,var(--well) 6px 12px)}
+.nozzle{height:8px;margin:0 22px;border-radius:0 0 4px 4px;background:var(--well)}
+.cart b{display:block;margin-top:10px;font-size:17px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.cart span{display:block;color:var(--mut);font-size:13px;line-height:18px}
+.note{color:var(--mut);font-size:13px;line-height:18px;text-wrap:pretty}
+aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+button{border:0;border-radius:8px;padding:0 14px;min-height:36px;background:var(--well);cursor:default;transition:background-color .15s ease,transform .12s ease-out}
+button:active:not(:disabled){transform:scale(.97)}
+button.pri{background:var(--acc);color:var(--on);font-weight:600;min-height:40px;padding:0 20px}
+button:disabled{opacity:.5}
+@media(hover:hover){button:hover:not(:disabled){background:var(--hov)}button.pri:hover:not(:disabled){background:var(--acc);opacity:.9}}
+button.link{background:none;padding:0;min-height:28px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--edge)}
+:focus{outline:none}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.tabs button{background:none;border-radius:0;padding:0 0 10px;min-height:34px;color:var(--mut);margin-bottom:-1px;border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--acc)}
+.alert{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:flex;gap:16px;align-items:center;justify-content:space-between}
+.alert strong{display:block;font-weight:600}.alert button{background:var(--warn);color:var(--warn-bg);flex-shrink:0}
+@media(hover:hover){.alert button:hover:not(:disabled){background:var(--warn);opacity:.88}}
+.drop{border:1.5px dashed var(--edge);border-radius:12px;padding:28px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--panel)}
+.drop.over{border-style:solid;border-color:var(--acc);background:var(--field)}
+.files{list-style:none;margin:12px 0 0}
+.files li,.jobs li{display:flex;align-items:center;gap:12px;min-height:40px;border-bottom:1px solid var(--line)}
+.files span,.jobs span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jobs{list-style:none}.jobs em{font-style:normal;color:var(--mut)}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:18px;color:var(--mut)}
+label.f input,label.f select{height:36px;border:1px solid var(--edge);border-radius:8px;background:var(--field);padding:0 10px;font-size:14px;color:var(--ink);width:100%;-webkit-appearance:none;appearance:none}
+label.f select{padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(-45deg,transparent 50%,var(--mut) 50%);background-size:6px 6px;background-position:right 16px center,right 10px center;background-repeat:no-repeat}
+::placeholder{color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.msg{margin-top:14px;min-height:20px;overflow-wrap:anywhere}.msg.bad{color:var(--err)}
+.sec{margin-top:36px}.sec h2{margin-bottom:10px}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:16px;margin:24px 0}
+.pg{position:relative}.pg img{width:100%;height:auto;display:block;border-radius:4px;box-shadow:var(--sh);outline:1px solid rgba(0,0,0,.1);outline-offset:-1px;background:#fff}
+.pg div{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:var(--mut);font-size:13px}
+.steps{padding-left:20px;margin:10px 0 0;max-width:62ch}.steps li{margin:6px 0;padding-left:4px}
+.lead{max-width:62ch;text-wrap:pretty}
+.codes{display:grid;grid-template-columns:128px minmax(0,1fr);border-top:1px solid var(--line)}
+.codes dt,.codes dd{padding:12px 0;border-bottom:1px solid var(--line)}.codes dt{font-weight:600;font-variant-numeric:tabular-nums}
+.codes dd p{color:var(--mut);max-width:58ch;text-wrap:pretty}
+.manual{display:flex;gap:8px}.manual input{flex:1;min-width:0;height:36px;border:1px solid var(--edge);border-radius:8px;background:var(--field);padding:0 10px}
+details{margin-top:12px;color:var(--mut)}summary{width:max-content}pre{white-space:pre-wrap;font:12px/18px ui-monospace,Menlo,monospace;user-select:text;-webkit-user-select:text}
+.panel{display:flex;gap:16px;align-items:center;background:var(--panel);border-radius:12px;padding:16px;margin-bottom:8px}
+.lcd{flex-shrink:0;min-width:64px;height:48px;padding:0 10px;border-radius:8px;background:var(--k);color:#DDE6DF;display:grid;place-items:center;font:600 20px/24px ui-monospace,Menlo,monospace}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 32px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.row .note{margin-top:4px;max-width:46ch}.ctl{display:flex;gap:12px;align-items:flex-end;justify-content:flex-end}.ctl .f{width:124px}.ctl button.pri{min-height:36px}
+[hidden]{display:none!important}
+@media(max-width:920px){.row{grid-template-columns:1fr}.ctl{justify-content:flex-start;flex-wrap:wrap}}
+@media(hover:hover){.tabs button:hover:not(:disabled){background:none;color:var(--ink)}}
+@media(max-width:700px){.app{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}.tank{height:110px}main{padding:20px}.form{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}.ctl{justify-content:flex-start;flex-wrap:wrap}.drop,.alert{flex-direction:column;align-items:flex-start}button{min-height:44px}.tabs{gap:16px;overflow-x:auto}.tabs button{flex-shrink:0}}
+@media(prefers-reduced-motion:reduce){*{transition-property:background-color,opacity!important}}
+</style></head><body>
+<div class="app">
+<aside aria-label="Принтер">
+ <div><h1 class="dev" id="dev">Ищем принтер…</h1><p class="state" id="state" aria-live="polite"></p></div>
+ <label class="f" id="pickwrap" hidden>Принтер<select id="pick"></select></label>
+ <div class="carts" id="carts"></div>
+ <p class="note" id="inknote"></p>
+ <div class="foot">
+  <form class="manual" id="manual" hidden><input id="host" aria-label="Адрес принтера" placeholder="192.168.1.40" autocomplete="off" spellcheck="false"><button>Подключить</button></form>
+  <button id="refresh">Найти принтер снова</button>
+  <button id="admin" hidden>Открыть настройки принтера</button>
+ </div>
+</aside>
+<main>
+ <div class="tabs" role="tablist">
+  <button role="tab" data-t="print" aria-selected="true">Печать</button>
+  <button role="tab" data-t="scan" aria-selected="false">Сканирование</button>
+  <button role="tab" data-t="fix" aria-selected="false">Картриджи и ошибки</button>
+ </div>
+ <div class="alert" id="alert" role="status" hidden><div><strong id="at"></strong><span id="ad"></span></div><button id="ab" hidden>Как снять</button></div>
+
+ <section id="t-print" role="tabpanel">
+  <div class="drop" id="drop"><p>Перетащите сюда PDF, фото или&nbsp;текстовый файл</p><button id="choose">Выбрать файлы</button></div>
+  <ul class="files" id="files"></ul>
+  <div class="form">
+   <label class="f">Копий<input id="copies" type="number" min="1" max="99" value="1" inputmode="numeric"></label>
+   <label class="f">Цвет<select id="gray"><option value="0">Цветная</option><option value="1">Чёрно-белая</option></select></label>
+   <label class="f">Качество<select id="quality"><option value="draft">Черновик</option><option value="normal" selected>Обычное</option><option value="high">Высокое</option></select></label>
+   <label class="f">Бумага<select id="media"><option>A4</option><option>A5</option><option>Letter</option><option value="10x15">10×15 см</option></select></label>
+   <label class="f">Страницы<input id="range" placeholder="Все, или 1-3,5" autocomplete="off"></label>
+   <label class="f">Размер<select id="fit"><option value="1">Вписать в лист</option><option value="0">Как в файле</option></select></label>
+  </div>
+  <div class="acts"><button class="pri" id="print">Напечатать</button><button id="test">Напечатать тестовую страницу</button></div>
+  <p class="msg" id="pmsg" aria-live="polite"></p>
+  <div class="sec" id="jobsec" hidden><h2>Очередь печати</h2><ul class="jobs" id="jobs"></ul></div>
+ </section>
+
+ <section id="t-scan" role="tabpanel" hidden>
+  <div id="scanno" hidden><h2>Сканер не найден</h2><p class="lead" style="margin:8px 0 16px">Включите принтер и&nbsp;проверьте кабель USB или Wi-Fi. Если не&nbsp;помогло, попробуйте «Захват изображений», он уже есть в&nbsp;macOS.</p><button id="ica">Открыть «Захват изображений»</button></div>
+  <div id="scanok">
+  <div class="form" style="margin-top:0">
+   <label class="f">Цвет<select id="sgray"><option value="0">Цветной</option><option value="1">Чёрно-белый</option></select></label>
+   <label class="f">Чёткость<select id="dpi"><option value="300">300 dpi</option></select></label>
+   <label class="f">Область<select id="area"><option>A4</option><option>A5</option><option value="10x15">10×15 см</option><option value="max">Всё стекло</option></select></label>
+  </div>
+  <div class="acts"><button class="pri" id="scan">Сканировать</button><button id="scancel" hidden>Отменить</button></div>
+  <p class="msg" id="smsg" aria-live="polite">Положите лист на&nbsp;стекло лицом вниз и&nbsp;закройте крышку.</p>
+  <div class="pages" id="pages"></div>
+  <div class="acts" id="sacts" hidden><button id="spdf">Сохранить PDF</button><button id="sjpg">Сохранить JPG</button><button id="copy">Напечатать копию</button><button id="clear">Убрать страницы</button></div>
+  </div>
+ </section>
+
+ <section id="t-fix" role="tabpanel" hidden>
+  <div class="panel" id="panel"><div class="lcd" id="lcd" aria-hidden="true"></div><div><h2 id="lt">Спрашиваем принтер…</h2><p class="note" id="ld"></p></div></div>
+  <div class="row"><div><h2>Прочистка сопел</h2><p class="note">Нужна после заправки и&nbsp;долгого простоя. Глубокая тратит заметно больше чернил, начинайте с&nbsp;обычной.</p></div>
+   <div class="ctl"><label class="f">Картридж<select id="cg"><option value="black">Чёрный</option><option value="color">Цветной</option><option value="all">Оба</option></select></label><label class="f">Сила<select id="ck"><option value="regular">Обычная</option><option value="deep">Глубокая</option></select></label><button class="pri" id="clean">Прочистить</button></div></div>
+  <div class="row"><div><h2>Проверка сопел</h2><p class="note">Принтер напечатает свой узор. Если в&nbsp;сетке есть разрывы, прочистите ещё раз. Положите лист&nbsp;A4.</p></div>
+   <div class="ctl"><button id="nozzle">Напечатать узор</button></div></div>
+  <div class="row"><div><h2>Чёрный тест</h2><p class="note">Страница одним чёрным картриджем на&nbsp;обычной бумаге. Программа запишет, что в&nbsp;это время сообщал принтер.</p></div>
+   <div class="ctl"><button id="black">Напечатать чёрным</button></div></div>
+  <div class="row"><div><h2>Диагностика</h2><p class="note">Спросит у&nbsp;принтера состояние головок, счётчики и&nbsp;настройки. Ничего не&nbsp;печатает и&nbsp;не&nbsp;меняет.</p></div>
+   <div class="ctl"><button id="diag">Собрать отчёт</button></div></div>
+  <div class="row"><div><h2>Сброс ошибки</h2><p class="note">Уберёт застрявшие задания, снимет очередь с&nbsp;паузы и&nbsp;проверит код на&nbsp;принтере. Ошибку чернил снимает только кнопка «Стоп», программа подскажет и&nbsp;дождётся.</p></div>
+   <div class="ctl"><button id="reset">Сбросить ошибку</button></div></div>
+  <p class="msg" id="fmsg" aria-live="polite"></p>
+  <p class="note" id="waste"></p>
+  <div class="sec"><h2>Коды на&nbsp;экране принтера</h2>
+  <dl class="codes">
+   <dt>E13, E16</dt><dd>Чернила заканчиваются или закончились<p>Удерживайте «Стоп» от&nbsp;5&nbsp;секунд или замените картридж.</p></dd>
+   <dt>E05, E14, E15</dt><dd>Картридж не&nbsp;распознан<p>Цветной стоит слева, чёрный справа. Выньте картридж, протрите медные контакты сухой безворсовой салфеткой, вставьте до&nbsp;щелчка. Если не&nbsp;помогло, картридж неисправен или не&nbsp;подходит этой модели. Кнопка «Стоп» здесь не&nbsp;поможет.</p></dd>
+   <dt>E04</dt><dd>Картридж не&nbsp;установлен<p>Выньте оба картриджа и&nbsp;вставьте снова до&nbsp;щелчка.</p></dd>
+   <dt>E02</dt><dd>Нет бумаги<p>Положите бумагу в&nbsp;задний лоток.</p></dd>
+   <dt>E03</dt><dd>Открыта крышка или застряла бумага<p>Уберите бумагу и&nbsp;закройте крышку.</p></dd>
+   <dt>E08</dt><dd>Почти заполнен поглотитель чернил<p>Это «памперс» внутри принтера. Его меняют в&nbsp;сервисе.</p></dd>
+  </dl></div>
+ </section>
+</main></div>
+<script>
+const K='__TOKEN__',$=s=>document.getElementById(s);
+async function api(p,b,m){const r=await fetch('/api/'+p,{method:m||(b!==undefined?'POST':'GET'),headers:{'X-Key':K},body:b===undefined?undefined:(b instanceof Blob?b:JSON.stringify(b))});let j;try{j=await r.json()}catch(e){throw Error('Программа не ответила')}if(!r.ok)throw Object.assign(Error(j.error),{done:(r.headers.get('X-Done')||'').split(',')});return j}
+const say=(id,t,bad)=>{$(id).textContent=t||'';$(id).classList.toggle('bad',!!bad)};
+const fail=(id,x)=>{const [m,...t]=x.message.split('\n\n');say(id,m,1);if(t.length){const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('pre');s.textContent='Подробности для разбора';p.textContent=t.join('\n');d.append(s,p);$(id).append(d)}};
+let S=null,files=[],pages=[],capsFor=null,scanning=false,busy=false;
+
+/* Состояние принтера */
+const R={'marker-supply-empty':['Принтер считает, что чернила закончились','Подержите «Стоп» на принтере не меньше 5 секунд, и он продолжит печатать.',1],
+'marker-supply-missing':['Нет картриджа','Выньте картриджи и вставьте снова до щелчка.'],
+'marker-supply-low':['Чернил осталось мало','Печатать можно, но картридж скоро понадобится.'],
+'media-empty':['Нет бумаги','Положите бумагу в задний лоток.'],'media-needed':['Нет бумаги','Положите бумагу в задний лоток.'],
+'media-jam':['Застряла бумага','Вытащите лист и закройте крышку.'],'cover-open':['Открыта крышка','Закройте крышку принтера.'],'door-open':['Открыта крышка','Закройте крышку принтера.'],
+'marker-waste-almost-full':['Почти заполнен поглотитель чернил','Скоро понадобится сервис.'],'marker-waste-full':['Заполнен поглотитель чернил','Нужен сервис.'],
+'paused':['Печать на паузе','Снимите паузу в системных настройках.']};
+const order=Object.keys(R);
+function reasons(s){return s.reasons.map(r=>r.replace(/-(error|warning|report)$/,'')).filter(r=>R[r]).sort((a,b)=>order.indexOf(a)-order.indexOf(b))}
+function cart(box,name,sub,cells){
+ const el=document.createElement('div');el.className='cart';
+ const t=document.createElement('div');t.className='tank';
+ for(const c of cells){const d=document.createElement('div');d.className='cell'+(c.l<0?' unk':'');if(c.l>=0){const f=document.createElement('div');f.className='fill';f.style.background=`var(--${c.c})`;f.style.transform=`scaleY(${Math.min(c.l,100)/100})`;d.append(f)}t.append(d)}
+ const n=document.createElement('div');n.className='nozzle';
+ const known=cells.filter(c=>c.l>=0).map(c=>c.l),b=document.createElement('b'),p=document.createElement('span'),q=document.createElement('span');
+ b.textContent=known.length?Math.min(...known)+' %':'Неизвестно';p.textContent=name;q.textContent=sub;
+ el.append(t,n,b,p,q);box.append(el)}
+function render(s){S=s;const d=s.device;
+ $('dev').textContent=d?d.name:(s.searched?'Принтер не найден':'Ищем принтер…');
+ const rs=reasons(s);let st='',bad=false;
+ if(d){if(!s.online&&s.source!=='printer'){st=d.usb?'Выключен или не подключён по USB':'Не в сети';bad=true}else if(rs.length){st=R[rs[0]][0];bad=!/low|almost/.test(rs[0])}else st={3:'Готов к работе',4:'Печатает',5:'Остановлен, посмотрите на экран принтера'}[s.state]||'Состояние неизвестно';if(!rs.length&&d.usb&&s.source==='system'&&s.state!==4&&s.state!==5)st='Подключён по USB';if(s.state===5)bad=true}
+ else if(s.searched)st='Включите его и проверьте, что Mac в той же сети Wi-Fi. Если адрес известен, введите его ниже.';
+ $('state').textContent=st;$('state').classList.toggle('bad',bad);
+ $('pickwrap').hidden=s.devices.length<2;
+ if(document.activeElement!==$('pick')){$('pick').replaceChildren(...s.devices.map(x=>new Option(x.name+(x.usb?', USB':''),x.id,false,d&&x.id===d.id)))}
+ $('manual').hidden=!(s.searched&&(!d||(!s.online&&!d.usb)));$('admin').hidden=!(d&&d.admin&&s.online);
+ /* Картриджи стоят как в принтере: цветной слева, чёрный справа */
+ const box=$('carts');box.replaceChildren();
+ if(d){const isK=m=>/black|bk|чёрн|черн|pg-?\d/i.test(m.name)||/^#0{6}$/.test(m.color);
+  const k=s.markers.filter(isK),c=s.markers.filter(m=>!isK(m)),lv=(re,hx)=>{const m=c.length>1&&c.find(m=>re.test(m.name)||hx.test(m.color));return m?m.level:(c.length===1?c[0].level:-1)};
+  cart(box,'Цветной','CL-446',[{c:'c',l:lv(/cyan/i,/^#00FFFF$/i)},{c:'m',l:lv(/magenta/i,/^#FF00FF$/i)},{c:'y',l:lv(/yellow/i,/^#FFFF00$/i)}]);
+  cart(box,'Чёрный','PG-445',[{c:'k',l:k.length?k[0].level:-1}]);
+  const known=s.markers.some(m=>m.level>=0);
+  $('inknote').textContent=!known?(s.markers.length?'Принтер не сообщает уровень. Так бывает, если контроль чернил отключён кнопкой «Стоп».':'Уровень чернил пока не получен.')
+   :s.source==='system'?'Уровень на момент последней печати.':(c.length===1?'Для цветного картриджа принтер сообщает один уровень на все три краски. ':'')+(k.length&&k[0].level<0?'Чёрный уровень не сообщает: контроль чернил отключён. ':'')+'Обновлено в '+s.time+'.'}
+ else $('inknote').textContent='';
+ const a=rs.length?R[rs[0]]:null;$('alert').hidden=!a;if(a){$('at').textContent=a[0];$('ad').textContent=a[1];$('ab').hidden=!a[2]||!$('t-fix').hidden}
+ $('jobsec').hidden=!s.jobs.length;
+ $('jobs').replaceChildren(...s.jobs.map(j=>{const li=document.createElement('li'),n=document.createElement('span'),e=document.createElement('em'),b=document.createElement('button');n.textContent=j.name;n.title=j.name;e.textContent=j.state;b.textContent='Отменить';b.onclick=()=>{b.disabled=true;api('cancel',{ID:j.id}).then(poll).catch(x=>say('pmsg',x.message,1))};li.append(n,e,b);return li}));
+ $('scanno').hidden=!(d&&!d.scan);$('scanok').hidden=!!(d&&!d.scan);
+ if(d&&d.scan&&capsFor!==d.id&&s.online){capsFor=d.id;api('caps').then(c=>{if(c.resolutions.length){const v=$('dpi').value;$('dpi').replaceChildren(...c.resolutions.map(x=>new Option(x+' dpi',x,false,String(x)===v)))}}).catch(()=>{capsFor=null})}
+ ctl()}
+function ctl(){const d=S&&S.device;$('print').disabled=busy||!d||!files.length;$('test').disabled=busy||!d;for(const i of ['clean','nozzle','reset','black','diag'])$(i).disabled=busy||!d;$('scan').disabled=scanning||!d;$('scancel').hidden=!scanning;$('sacts').hidden=!pages.length||scanning}
+const poll=()=>api('status').then(render).catch(()=>{});
+$('refresh').onclick=async e=>{e.target.disabled=true;e.target.textContent='Ищем…';capsFor=null;try{render(await api('refresh',{}))}catch(x){}e.target.disabled=false;e.target.textContent='Найти принтер снова'};
+$('pick').onchange=e=>{capsFor=null;api('select',{ID:e.target.value}).then(render)};
+$('manual').onsubmit=async e=>{e.preventDefault();$('state').textContent='Подключаемся…';try{render(await api('manual',{Host:$('host').value}))}catch(x){$('state').textContent=x.message}};
+$('admin').onclick=()=>api('open',{What:'admin'});$('ica').onclick=()=>api('open',{What:'imagecapture'});
+/* Вкладки */
+const tabs=[...document.querySelectorAll('[data-t]')];
+function tab(n){for(const b of tabs){const on=b.dataset.t===n;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('t-'+b.dataset.t).hidden=!on}if(n==='fix')setTimeout(liveLoop)}
+tabs.forEach((b,i)=>{b.onclick=()=>tab(b.dataset.t);b.onkeydown=e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s){const x=tabs[(i+s+tabs.length)%tabs.length];tab(x.dataset.t);x.focus()}}});tab('print');
+$('ab').onclick=()=>{tab('fix');$('ab').hidden=true};
+/* Печать */
+function drawFiles(){$('files').replaceChildren(...files.map(f=>{const li=document.createElement('li'),n=document.createElement('span'),b=document.createElement('button');n.textContent=f.name;n.title=f.name;b.textContent='Убрать';b.onclick=()=>{files=files.filter(x=>x!==f);drawFiles()};li.append(n,b);return li}));ctl()}
+$('choose').onclick=async e=>{e.target.disabled=true;try{files.push(...await api('choose',{}));say('pmsg','')}catch(x){say('pmsg',x.message,1)}e.target.disabled=false;drawFiles()};
+addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
+addEventListener('drop',async e=>{e.preventDefault();$('drop').classList.remove('over');tab('print');say('pmsg','');for(const f of [...e.dataTransfer.files]){try{files.push(await api('upload?name='+encodeURIComponent(f.name),f))}catch(x){say('pmsg',x.message,1)}drawFiles()}});
+const opts=()=>({copies:+$('copies').value||1,gray:$('gray').value==='1',quality:$('quality').value,media:$('media').value,pages:$('range').value.trim(),fit:$('fit').value==='1'});
+async function doPrint(b,msg,ok){busy=true;ctl();say(msg,S.device.queue?'Отправляем на печать…':'Добавляем принтер в macOS и отправляем на печать…');let good=false;try{await api('print',b);say(msg,ok);good=true}catch(x){say(msg,x.message,1);if(x.done)files=files.filter(f=>!x.done.includes(f.id))}busy=false;ctl();poll();return good}
+$('print').onclick=async()=>{const n=files.length;if(await doPrint({Files:files.map(f=>f.id),Opts:opts()},'pmsg',n>1?'Файлы отправлены на печать':'Файл отправлен на печать'))files=[];drawFiles()};
+const test=()=>{tab('print');doPrint({Test:true,Opts:{copies:1,quality:'normal',media:'A4',fit:true}},'pmsg','Тестовая страница отправлена. Смотрите на лесенки: пропуски значат, что сопла забиты.')};$('test').onclick=test;
+/* Обслуживание */
+function drawLive(l){$('lcd').textContent=l.panel||(l.status==='idle'?'ОК':'…');
+ const ok=!l.code;$('lt').textContent=ok?({idle:'Принтер готов, ошибок нет',processing:'Принтер работает',printing:'Принтер печатает',busying:'Принтер занят',stopped:'Принтер остановлен'}[l.status]||'Принтер занят'):l.text;
+ const b=l.inks.find(i=>!/^c|col|clr/i.test(i.model))||l.inks[l.inks.length-1];
+ $('ld').textContent=l.code?'Код Canon '+l.code:(b&&b.level<0?'Контроль чернил у чёрного картриджа отключён, печатать это не мешает.':'');
+ $('waste').textContent=l.waste>=0?'Поглотитель чернил заполнен на '+l.waste+' %.':''}
+async function live(){const l=await api('live');drawLive(l);return l}
+let liveT=0;async function liveLoop(){clearTimeout(liveT);if($('t-fix').hidden)return;if(!busy&&S&&S.device)await live().catch(x=>{$('lcd').textContent='—';$('lt').textContent=x.message;$('ld').textContent=''});liveT=setTimeout(liveLoop,8000)}
+async function maint(b,go,ok){busy=true;ctl();const t=Date.now(),tick=()=>say('fmsg',go+' '+Math.round((Date.now()-t)/1000)+' с');tick();const iv=setInterval(tick,1000);$('lcd').textContent='…';$('lt').textContent=go;$('ld').textContent='';
+ try{const l=await api('maint',b);clearInterval(iv);drawLive(l);say('fmsg',ok+' Принтер работал '+l.worked+' с.')}catch(x){clearInterval(iv);fail('fmsg',x)}busy=false;ctl();poll();liveLoop()}
+$('clean').onclick=()=>maint({Op:'clean',Kind:$('ck').value,Group:$('cg').value},'Прочищаем сопла…','Прочистка закончена. Теперь напечатайте узор и посмотрите, нет ли разрывов.');
+$('nozzle').onclick=()=>maint({Op:'nozzle'},'Печатаем узор…','Узор напечатан. Разрывы в сетке значат, что сопла ещё забиты.');
+async function report(url,go,ok){busy=true;ctl();const t=Date.now(),iv=setInterval(()=>say('fmsg',go+' '+Math.round((Date.now()-t)/1000)+' с'),1000);say('fmsg',go);
+ try{const d=await api(url,{});clearInterval(iv);drawLive(d.live);say('fmsg',[ok,...d.facts].join('. ')+'. ');if(d.path){const b=document.createElement('button');b.className='link';b.textContent='Показать отчёт в Finder';b.onclick=()=>api('open',{What:'reveal',Path:d.path});$('fmsg').append(b)}}catch(x){clearInterval(iv);fail('fmsg',x)}busy=false;ctl();poll()}
+$('diag').onclick=()=>report('diag','Опрашиваем принтер…','Отчёт готов');
+$('black').onclick=()=>report('black','Печатаем чёрным…','Принтер отработал страницу до конца');
+$('reset').onclick=async()=>{busy=true;ctl();say('fmsg','Проверяем…');try{const r=await api('reset',{}),did=[r.cleared?'удалено заданий: '+r.cleared:'',r.resumed?'очередь снята с паузы':''].filter(Boolean).join(', ');drawLive(r.live);
+  if(/^168[68]$/.test(r.live.code)){say('fmsg','Нажмите «Стоп» на принтере и держите 5 секунд. Ждём…');let l=r.live;for(let i=0;i<60&&/^168[68]$/.test(l.code);i++){await new Promise(f=>setTimeout(f,2000));l=await live().catch(()=>l)}
+   /^168[68]$/.test(l.code)?say('fmsg','Код '+l.panel+' остался. Держите «Стоп» дольше, не меньше 5 секунд, и повторите.',1):say('fmsg','Ошибка снята, можно печатать.')}
+  else if(r.live.code)say('fmsg',r.live.text,1);else say('fmsg','Ошибок на принтере нет'+(did?', '+did:'')+'. Можно печатать.')}catch(x){say('fmsg',x.message,1)}busy=false;ctl();poll()};
+/* Сканирование */
+function drawPages(){$('pages').replaceChildren(...pages.map((p,i)=>{const d=document.createElement('div');d.className='pg';const im=new Image();im.src='/api/page/'+p.id+'?k='+K;im.width=p.w;im.height=p.h;im.alt='Страница '+(i+1);const r=document.createElement('div'),b=document.createElement('button');b.className='link';b.textContent='Убрать';b.onclick=()=>{pages=pages.filter(x=>x!==p);api('page/'+p.id,undefined,'DELETE').catch(()=>{});drawPages()};r.append('Стр. '+(i+1),b);d.append(im,r);return d}));$('scan').textContent=pages.length?'Сканировать ещё страницу':'Сканировать';ctl()}
+$('scan').onclick=async()=>{scanning=true;ctl();say('smsg','Сканируем…');const t=Date.now(),iv=setInterval(()=>say('smsg','Сканируем… '+Math.round((Date.now()-t)/1000)+' с'),1000);try{pages.push(await api('scan',{dpi:+$('dpi').value,gray:$('sgray').value==='1',area:$('area').value}));clearInterval(iv);say('smsg','Готово. Положите следующую страницу или сохраните результат.')}catch(x){clearInterval(iv);fail('smsg',x)}scanning=false;drawPages()};
+$('scancel').onclick=()=>api('scan/cancel',{});
+async function save(f){try{const r=await api('save',{Pages:pages.map(p=>p.id),Format:f});say('smsg',(r.count>1?'Сохранено файлов: '+r.count:'Сохранено: '+r.name)+'. Папка «Сканы» в «Изображениях». ');const b=document.createElement('button');b.className='link';b.textContent='Показать в Finder';b.onclick=()=>api('open',{What:'reveal',Path:r.paths[0]});$('smsg').append(b)}catch(x){say('smsg',x.message,1)}}
+$('spdf').onclick=()=>save('pdf');$('sjpg').onclick=()=>save('jpg');
+$('copy').onclick=()=>doPrint({Pages:pages.map(p=>p.id),Opts:{copies:1,gray:$('sgray').value==='1',quality:'normal',media:'A4',fit:true}},'smsg','Копия отправлена на печать');
+$('clear').onclick=()=>{for(const p of pages)api('page/'+p.id,undefined,'DELETE').catch(()=>{});pages=[];drawPages();say('smsg','')};
+drawFiles();
+(async function loop(){await poll();setTimeout(loop,S&&S.searched?(S.jobs.length?4000:10000):800)})();
+</script></body></html>

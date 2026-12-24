@@ -1,0 +1,12 @@
+#!/bin/bash
+# dns-sd -Z TYPE local
+echo "Browsing for $2.local"; echo "; comment"
+P=${FAKE_PORT:-8631}
+case $2 in
+_ipp._tcp) echo "$2                                       PTR     Canon\\032TS3300\\032series.$2"
+echo "Canon\\032TS3300\\032series.$2             SRV     0 0 $P localhost. ; Replace with unicast FQDN of target host"
+echo "Canon\\032TS3300\\032series.$2             TXT     \"txtvers=1\" \"rp=ipp/print\" \"ty=Canon TS3300 series\" \"adminurl=http://localhost:$P/index.html\"";;
+_uscan._tcp) echo "Canon\\032TS3300\\032series.$2             SRV     0 0 $P localhost. ; x"
+echo "Canon\\032TS3300\\032series.$2             TXT     \"txtvers=1\" \"rs=eSCL\" \"ty=Canon TS3300 series\"";;
+esac
+exec sleep 30

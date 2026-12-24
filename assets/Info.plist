@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>TS3340</string>
+<key>CFBundleIdentifier</key><string>ru.nikrublev.ts3340</string>
+<key>CFBundleName</key><string>TS3340</string>
+<key>CFBundleDisplayName</key><string>TS3340</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleIconFile</key><string>icon</string>
+<key>CFBundleDevelopmentRegion</key><string>ru</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+<key>NSLocalNetworkUsageDescription</key><string>Нужно, чтобы найти принтер в вашей сети, печатать, сканировать и узнавать уровень чернил.</string>
+<key>NSBonjourServices</key><array><string>_ipp._tcp</string><string>_uscan._tcp</string><string>_uscans._tcp</string></array>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+</dict></plist>
